@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<!-- Fără antet Referer: unele servere (ex. CDN-ul Antena) refuză redarea pe site-uri străine -->
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>TV România</title>
+<style>
+  :root {
+    --fundal: #0f1115; --panou: #1a1e26; --panou2: #232833; --text: #f3f0e8;
+    --stins: #9aa1ad; --galben: #fcd116; --rosu: #ce1126;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: calc(10px + 0.6vw); }
+  body {
+    margin: 0; background: var(--fundal); color: var(--text);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  button:focus { outline: none; }
+  .ascuns { display: none !important; }
+
+  .tricolor { display: flex; height: 0.3rem; }
+  .tricolor i { flex: 1; }
+  .tricolor i:nth-child(1) { background: #002b7f; }
+  .tricolor i:nth-child(2) { background: var(--galben); }
+  .tricolor i:nth-child(3) { background: var(--rosu); }
+
+  /* ---- încărcare ---- */
+  #blocare { min-height: 95vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #blocare h1 { font-size: 2.6rem; margin: 0 0 0.4rem; }
+  #pin-mesaj { min-height: 1.6rem; margin-top: 0.6rem; font-size: 1.2rem; color: var(--stins); text-align: center; }
+  #pin-mesaj.eroare { color: #ff6b6b; }
+
+  /* ---- lista de posturi ---- */
+  .sus {
+    position: -webkit-sticky; position: sticky; top: 0; z-index: 5; background: var(--fundal);
+    padding: 1rem 2.5rem 0.6rem; box-shadow: 0 0.6rem 1rem -0.6rem rgba(0,0,0,.8);
+  }
+  .antet { display: flex; align-items: baseline; justify-content: space-between; }
+  .antet h1 { margin: 0; font-size: 2rem; font-weight: 700; letter-spacing: -0.02em; display: inline; }
+  #numar { color: var(--stins); font-size: 1rem; margin-left: 1rem; }
+  #ceas { font-size: 1.8rem; font-weight: 300; }
+  #categorii { display: flex; flex-wrap: wrap; margin: 0.8rem -0.3rem 0; }
+  .cat {
+    margin: 0.3rem; padding: 0.45rem 1.1rem; border-radius: 2rem; background: var(--panou);
+    color: var(--stins); font-size: 1rem; border: 0.15rem solid transparent;
+  }
+  .cat.activ { background: var(--text); color: var(--fundal); font-weight: 600; }
+  .cat:focus { border-color: var(--galben); color: var(--text); background: var(--panou2); }
+  .cat.activ:focus { color: var(--fundal); background: var(--galben); }
+  .cat.aplicatii { color: #e0a44a; border-color: rgba(224,164,74,.45); }
+  .cat.aplicatii.activ { background: #e0a44a; color: var(--fundal); }
+  .cat.aplicatii:focus { border-color: var(--galben); }
+  .intro-aplicatii { width: 100%; padding: 1.2rem 0.5rem 0.4rem; color: var(--stins); font-size: 1.05rem; line-height: 1.5; }
+
+  #panou {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 35; background: rgba(0,0,0,.75);
+    display: none; align-items: center; justify-content: center;
+  }
+  #panou.deschis { display: flex; }
+  #panou .cutie {
+    width: 52rem; max-width: 92%; background: var(--panou); border-radius: 0.9rem; padding: 2rem 2.4rem;
+    border-top: 0.4rem solid #e0a44a;
+  }
+  #panou h2 { margin: 0 0 0.3rem; font-size: 1.8rem; }
+  #panou p { color: var(--stins); margin: 0 0 1rem; line-height: 1.5; }
+  #panou-link {
+    display: block; background: var(--fundal); padding: 0.8rem 1rem; border-radius: 0.5rem; font-size: 1rem;
+    word-break: break-all; font-family: Consolas, monospace; -webkit-user-select: all; user-select: all;
+  }
+  #panou-extra { color: var(--stins); font-size: 0.95rem; margin-top: 0.6rem; }
+
+  #grila { display: flex; flex-wrap: wrap; padding: 0.4rem 2rem 1rem; }
+  .sectiune {
+    width: 100%; padding: 1.6rem 0.5rem 0.3rem; font-size: 1.35rem; font-weight: 700;
+    border-bottom: 1px solid var(--panou2); margin-bottom: 0.4rem;
+  }
+  .sectiune small { color: var(--stins); font-weight: 400; font-size: 0.95rem; margin-left: 0.6rem; }
+  .celula { width: 16.666%; padding: 0.5rem; }
+  .post {
+    display: block; width: 100%; text-align: left; border-radius: 0.7rem; background: var(--panou);
+    overflow: hidden; position: relative; border: 0.2rem solid transparent;
+    transition: transform .12s ease-out, border-color .12s, box-shadow .12s;
+  }
+  .post:focus, .post:hover {
+    border-color: var(--galben); transform: scale(1.06); z-index: 2; box-shadow: 0 0.8rem 2rem rgba(0,0,0,.6);
+  }
+  .sigla { height: 6.2rem; background: #ebe7de; display: flex; align-items: center; justify-content: center; padding: 0.8rem; }
+  .sigla img { max-width: 100%; max-height: 100%; }
+  .sigla .text-sigla {
+    font-size: 1.45rem; font-weight: 800; color: #2a2f3a; text-align: center; line-height: 1.15;
+    max-height: 2.3em; overflow: hidden;
+  }
+  .nr {
+    position: absolute; top: 0.4rem; left: 0.4rem; background: rgba(15,17,21,.85); font-size: 0.8rem;
+    font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 0.35rem;
+  }
+  .stea { position: absolute; top: 0.25rem; right: 0.5rem; color: #d9a400; font-size: 1.3rem; text-shadow: 0 0 3px #fff; }
+  .eticheta { padding: 0.55rem 0.75rem 0.65rem; }
+  .eticheta b { display: block; font-size: 1.05rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .eticheta small { display: block; color: var(--stins); font-size: 0.8rem; margin-top: 0.15rem; }
+  .post.doar-app .sigla { opacity: .5; }
+  .post.doar-app .eticheta small { color: #e0a44a; }
+  #gol { padding: 3rem 0.5rem; color: var(--stins); font-size: 1.2rem; width: 100%; }
+
+  #setari { margin: 1rem 2.5rem 3rem; padding: 1.4rem 1.6rem; background: var(--panou); border-radius: 0.8rem; color: var(--stins); line-height: 1.6; }
+  #setari h2 { color: var(--text); font-size: 1.3rem; margin: 0 0 0.6rem; }
+  #setari code { color: var(--text); background: var(--fundal); padding: 0.2rem 0.5rem; border-radius: 0.3rem; word-break: break-all; font-size: 1rem; }
+  .buton {
+    margin: 0.8rem 0.8rem 0 0; padding: 0.55rem 1.2rem; border-radius: 0.5rem; background: var(--panou2);
+    border: 0.15rem solid transparent; font-size: 1rem;
+  }
+  .buton:focus, .buton:hover { border-color: var(--galben); }
+
+  #mesaj-scurt {
+    position: fixed; left: 50%; bottom: 2.5rem; z-index: 40; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    background: var(--text); color: var(--fundal); padding: 0.7rem 1.4rem; border-radius: 0.6rem;
+    font-size: 1.1rem; font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none;
+  }
+  #mesaj-scurt.vizibil { opacity: 1; }
+
+  /* ---- player ---- */
+  #player { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: #000; z-index: 20; display: none; }
+  #player.deschis { display: block; }
+  #video { width: 100%; height: 100%; background: #000; }
+  #banner {
+    position: absolute; left: 3rem; right: 3rem; bottom: 3rem; display: flex; align-items: center;
+    background: linear-gradient(90deg, rgba(15,17,21,.95), rgba(15,17,21,.75));
+    border-left: 0.4rem solid var(--galben); border-radius: 0.6rem; padding: 1.1rem 1.6rem; transition: opacity .4s;
+  }
+  #banner.stins { opacity: 0; }
+  #b-nr { font-size: 2.6rem; font-weight: 800; color: var(--galben); margin-right: 1.4rem; }
+  #b-nume { font-size: 2rem; font-weight: 700; }
+  #b-info { color: var(--stins); font-size: 1rem; margin-top: 0.2rem; }
+  #b-ajutor { margin-left: auto; color: var(--stins); font-size: 0.9rem; text-align: right; line-height: 1.5; }
+  #inapoi {
+    position: absolute; top: 1.5rem; left: 1.5rem; background: rgba(15,17,21,.8); padding: 0.5rem 1rem;
+    border-radius: 0.5rem; font-size: 1rem; transition: opacity .4s;
+  }
+  #banner.stins ~ #inapoi { opacity: 0; }
+  #incarcare {
+    position: absolute; top: 50%; left: 50%; width: 4.5rem; height: 4.5rem; margin: -2.25rem 0 0 -2.25rem;
+    border: 0.45rem solid rgba(255,255,255,.15); border-top-color: var(--galben); border-radius: 50%;
+    -webkit-animation: roteste 0.9s linear infinite; animation: roteste 0.9s linear infinite; display: none;
+  }
+  #incarcare.activ { display: block; }
+  @-webkit-keyframes roteste { to { -webkit-transform: rotate(360deg); } }
+  @keyframes roteste { to { transform: rotate(360deg); } }
+  #eroare {
+    position: absolute; top: 50%; left: 50%; width: 46rem; max-width: 90%;
+    -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%);
+    background: var(--panou); border-radius: 0.8rem; padding: 2rem 2.4rem; font-size: 1.2rem; line-height: 1.5;
+    display: none; border-top: 0.4rem solid var(--rosu);
+  }
+  #eroare.activ { display: block; }
+  #eroare b { display: block; font-size: 1.5rem; margin-bottom: 0.5rem; }
+  #cifre {
+    position: fixed; top: 2rem; right: 3rem; z-index: 30; font-size: 4rem; font-weight: 800; color: var(--galben);
+    background: rgba(15,17,21,.9); padding: 0.4rem 1.6rem; border-radius: 0.6rem; display: none;
+  }
+  #cifre.activ { display: block; }
+
+  @media (max-width: 1100px) { .celula { width: 25%; } }
+  @media (max-width: 760px) {
+    html { font-size: 15px; }
+    .celula { width: 33.333%; }
+    .sus { padding-left: 1rem; padding-right: 1rem; }
+    #setari { margin-left: 1rem; margin-right: 1rem; }
+    #grila { padding: 0.4rem 0.5rem 1rem; }
+    #b-ajutor { display: none; }
+    #banner { left: 1rem; right: 1rem; bottom: 1rem; }
+  }
+  @media (max-width: 480px) { .celula { width: 50%; } }
+</style>
+</head>
+<body>
+<div class="tricolor"><i></i><i></i><i></i></div>
+
+<section id="blocare">
+  <h1>TV România</h1>
+  <div id="pin-mesaj">Se încarcă lista…</div>
+</section>
+
+<section id="aplicatie" class="ascuns">
+  <div class="sus">
+    <div class="antet">
+      <div><h1>TV România</h1><span id="numar"></span></div>
+      <div id="ceas"></div>
+    </div>
+    <nav id="categorii"></nav>
+  </div>
+  <main id="grila"></main>
+  <div id="setari">
+    <h2>Playlist pentru aplicații IPTV</h2>
+    TiviMate, OTT Navigator, IPTV Smarters, Smart IPTV, VLC, Kodi: adaugă playlistul de la adresa
+    <code id="adresa-m3u">…</code><br>
+    Aceeași listă, cu aceleași numere de canal, actualizată zilnic.
+    <div id="info-lista"></div>
+  </div>
+</section>
+
+<div id="panou">
+  <div class="cutie">
+    <h2 id="panou-nume"></h2>
+    <p>Postul merge, dar browserul nu-l poate reda (link http sau antete speciale).
+       Deschide-l în VLC, TiviMate, OTT Navigator sau altă aplicație IPTV.</p>
+    <code id="panou-link"></code>
+    <div id="panou-extra"></div>
+    <div id="panou-butoane"></div>
+  </div>
+</div>
+
+<div id="player">
+  <video id="video" playsinline></video>
+  <div id="incarcare"></div>
+  <div id="eroare"></div>
+  <div id="banner">
+    <div id="b-nr"></div>
+    <div><div id="b-nume"></div><div id="b-info"></div></div>
+    <div id="b-ajutor">▲ ▼ schimbă postul · Înapoi = lista<br>tasta galbenă (sau F) = favorit</div>
+  </div>
+  <button id="inapoi" type="button">‹ Lista de posturi</button>
+</div>
+<div id="cifre"></div>
+<div id="mesaj-scurt"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.20/dist/hls.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var CATEGORII = ['Generale', 'Știri', 'Sport', 'Filme și seriale', 'Copii', 'Documentare',
+                   'Muzică', 'Divertisment', 'Religie', 'Regionale', 'Altele'];
+  var TASTE = {
+    sus: [38], jos: [40], stanga: [37], dreapta: [39], ok: [13],
+    inapoi: [27, 8, 10009, 461], canalSus: [33, 427], canalJos: [34, 428],
+    favorit: [70, 403, 404, 405, 406]
+  };
+  var FAV_LS = 'tvro-favorite', ULTIM_LS = 'tvro-ultim';
+  var APLICATII = 'Aplicatii';
+
+  function $(id) { return document.getElementById(id); }
+  function e(tasta, nume) { return TASTE[nume].indexOf(tasta) >= 0; }
+  function citeste(k) { try { return localStorage.getItem(k); } catch (err) { return null; } }
+  function scrie(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (err) {} }
+  function escapa(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function vizibil(el) { return el.offsetParent !== null || (el.getClientRects && el.getClientRects().length > 0); }
+
+  var stare = 'blocat';          // blocat (se încarcă) | lista | player | panou
+  var fisier = null;              // lista.enc (JSON)
+  var toate = [], vizibile = [], categorie = 'Toate', curent = -1, sursa = 0;
+  var favorite = {}, panouPost = null;
+  var hls = null, cronometru = null, ascundeBanner = null, cifre = '', cronCifre = null;
+  var video = $('video');
+  try { favorite = JSON.parse(citeste(FAV_LS) || '{}') || {}; } catch (err) { favorite = {}; }
+
+  // ==================================================================== pornire
+  function mesajPin(t, eroare) { $('pin-mesaj').textContent = t; $('pin-mesaj').className = eroare ? 'eroare' : ''; }
+
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', 'lista.json?t=' + Date.now(), true);
+  xhr.onload = function () {
+    var d = null;
+    try { d = JSON.parse(xhr.responseText); } catch (err) {}
+    if (!d || !d.posturi) return mesajPin('Lista (lista.json) lipsește sau e stricată.', true);
+    deschideLista(d);
+  };
+  xhr.onerror = function () { mesajPin('Nu pot încărca lista. Verifică internetul.', true); };
+  xhr.send();
+
+  // ==================================================================== lista
+  function deschideLista(d) {
+    toate = d.posturi;
+    toate.forEach(function (p) { p.browser = p.surse.some(function (s) { return s.browser; }); });
+    $('blocare').classList.add('ascuns');
+    $('aplicatie').classList.remove('ascuns');
+    stare = 'lista';
+    var nb = toate.filter(function (p) { return p.browser; }).length;
+    $('numar').textContent = nb + ' posturi aici · ' + (toate.length - nb) + ' doar în aplicații';
+    $('info-lista').textContent = 'Lista: ' + toate.length + ' posturi, verificată la ' + d.generat +
+      (d.loc === 'github' ? ' (auto-reparare zilnică pe GitHub)' : ' (pe calculatorul tău)') + '.';
+    $('adresa-m3u').textContent = new URL('romania.m3u', location.href).href;
+    categorii();
+    var ultim = citeste(ULTIM_LS);
+    alegeCategoria(favoriteLista().length ? 'Favorite' : 'Toate', ultim);
+  }
+
+  function favoriteLista() { return toate.filter(function (p) { return favorite[p.cheie]; }); }
+
+  function categorii() {
+    var numar = {}, inBrowser = 0;
+    toate.forEach(function (p) { if (p.browser) { numar[p.cat] = (numar[p.cat] || 0) + 1; inBrowser++; } });
+    var nav = $('categorii');
+    nav.innerHTML = '';
+    var lista = [];
+    var fav = favoriteLista().length;
+    if (fav) lista.push(['Favorite', '★ Favorite (' + fav + ')']);
+    lista.push(['Toate', 'Toate (' + inBrowser + ')']);
+    CATEGORII.concat(Object.keys(numar).filter(function (c) { return CATEGORII.indexOf(c) < 0; }))
+      .forEach(function (c) { if (numar[c]) lista.push([c, c + ' (' + numar[c] + ')']); });
+    if (toate.length > inBrowser) lista.push([APLICATII, 'Doar în aplicații (' + (toate.length - inBrowser) + ')']);
+    lista.forEach(function (x) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat focusabil' + (x[0] === APLICATII ? ' aplicatii' : '') + (x[0] === categorie ? ' activ' : '');
+      b.textContent = x[1];
+      b.setAttribute('data-cat', x[0]);
+      b.onclick = function () { alegeCategoria(x[0]); };
+      nav.appendChild(b);
+    });
+  }
+
+  function alegeCategoria(c, cheieFocus) {
+    categorie = c;
+    vizibile = c === 'Favorite' ? favoriteLista()
+      : c === APLICATII ? toate.filter(function (p) { return !p.browser; })
+      : toate.filter(function (p) { return p.browser && (c === 'Toate' || p.cat === c); });
+    var b = document.querySelectorAll('.cat');
+    for (var i = 0; i < b.length; i++) b[i].classList.toggle('activ', b[i].getAttribute('data-cat') === c);
+    grila();
+    var el = cheieFocus && document.querySelector('.post[data-cheie="' + cheieFocus + '"]');
+    if (cheieFocus !== undefined) focus(el || document.querySelector('.post') || document.querySelector('.cat.activ'));
+  }
+
+  function grila() {
+    var g = $('grila');
+    g.innerHTML = '';
+    var sectiune = null;
+    if (categorie === APLICATII) {
+      var intro = document.createElement('div');
+      intro.className = 'intro-aplicatii';
+      intro.textContent = 'Aceste posturi merg (au trecut testele de imagine și sunet), dar browserul nu le poate reda. ' +
+        'Le găsești în playlistul pentru aplicații, cu aceleași numere. Alege un post ca să-i vezi linkul.';
+      g.appendChild(intro);
+    }
+    vizibile.forEach(function (p, i) {
+      if (categorie === 'Toate' || categorie === APLICATII) {
+        var s = p.principal ? 'Principalele posturi' : p.cat;
+        if (s !== sectiune) {
+          sectiune = s;
+          var h = document.createElement('div');
+          h.className = 'sectiune';
+          h.innerHTML = escapa(s);
+          g.appendChild(h);
+        }
+      }
+      var celula = document.createElement('div');
+      celula.className = 'celula';
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'post focusabil' + (p.browser ? '' : ' doar-app');
+      b.setAttribute('data-cheie', p.cheie);
+      var calit = p.surse[0].calitate;
+      b.innerHTML = '<div class="sigla"></div><span class="nr">' + p.nr + '</span>' +
+        (favorite[p.cheie] ? '<span class="stea">★</span>' : '') +
+        '<div class="eticheta"><b></b><small></small></div>';
+      b.querySelector('b').textContent = p.nume;
+      b.querySelector('small').textContent = p.browser ? p.cat + (calit ? ' · ' + calit : '') : 'doar în aplicație';
+      sigla(b.querySelector('.sigla'), p);
+      b.onclick = function () { deschide(i); };
+      celula.appendChild(b);
+      g.appendChild(celula);
+    });
+    if (!vizibile.length) g.innerHTML = '<div id="gol">Niciun post aici.</div>';
+  }
+
+  function sigla(cutie, p) {
+    var faraSigla = function () { cutie.innerHTML = '<span class="text-sigla">' + escapa(p.nume) + '</span>'; };
+    if (!p.logo) return faraSigla();
+    var img = new Image();
+    img.alt = '';
+    img.onerror = faraSigla;
+    img.onload = function () {
+      // Imgur nu servește imagini în Marea Britanie: trimite un înlocuitor de 336x478
+      if (/imgur\.com/.test(img.src) && img.naturalWidth === 336 && img.naturalHeight === 478) faraSigla();
+    };
+    img.src = p.logo;
+    cutie.appendChild(img);
+  }
+
+  function comutaFavorit(p) {
+    if (!p) return;
+    if (favorite[p.cheie]) delete favorite[p.cheie]; else favorite[p.cheie] = 1;
+    scrie(FAV_LS, JSON.stringify(favorite));
+    mesajScurt(favorite[p.cheie] ? '★ ' + p.nume + ' adăugat la favorite' : p.nume + ' scos din favorite');
+    if (stare === 'lista') {
+      var cheie = p.cheie;
+      categorii();
+      alegeCategoria(categorie === 'Favorite' && !favoriteLista().length ? 'Toate' : categorie, cheie);
+    } else {
+      arataBanner();
+    }
+  }
+
+  // ==================================================================== posturile doar pentru aplicații
+  var ua = navigator.userAgent;
+  function linkVlc(url) {
+    if (/Android/i.test(ua)) {
+      var m = url.match(/^(\w+):\/\/(.*)$/);
+      return 'intent://' + m[2] + '#Intent;scheme=' + m[1] + ';package=org.videolan.vlc;type=video/*;end';
+    }
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'vlc-x-callback://x-callback-url/stream?url=' + encodeURIComponent(url);
+    return null;
+  }
+
+  function arataPanou(p) {
+    panouPost = p;
+    stare = 'panou';
+    var s = p.surse[0];
+    $('panou-nume').textContent = p.nr + '. ' + p.nume;
+    $('panou-link').textContent = s.url;
+    var extra = [p.cat];
+    if (s.calitate) extra.push(s.calitate);
+    if (s.ua) extra.push('cere User-Agent: ' + s.ua);
+    if (s.ref) extra.push('cere Referer: ' + s.ref);
+    $('panou-extra').textContent = extra.join(' · ');
+    var b = $('panou-butoane');
+    b.innerHTML = '';
+    function buton(text, fn) {
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'buton focusabil';
+      x.textContent = text;
+      x.onclick = fn;
+      b.appendChild(x);
+      return x;
+    }
+    var vlc = linkVlc(s.url);
+    if (vlc) buton('Deschide în VLC', function () { location.href = vlc; });
+    if (navigator.clipboard && window.isSecureContext) {
+      buton('Copiază linkul', function () {
+        navigator.clipboard.writeText(s.url).then(function () { mesajScurt('Link copiat'); },
+                                                   function () { mesajScurt('Nu am putut copia: selectează linkul'); });
+      });
+    }
+    buton(favorite[p.cheie] ? '★ Scoate din favorite' : '☆ Adaugă la favorite', function () {
+      inchidePanou(); comutaFavorit(p);
+    });
+    buton('Închide', inchidePanou);
+    $('panou').classList.add('deschis');
+    focus(b.children[0]);
+  }
+
+  function inchidePanou() {
+    $('panou').classList.remove('deschis');
+    stare = 'lista';
+    var p = panouPost;
+    panouPost = null;
+    if (p) focus(document.querySelector('.post[data-cheie="' + p.cheie + '"]'));
+  }
+  $('panou').onclick = function (ev) { if (ev.target === $('panou')) inchidePanou(); };
+
+
+  var cronMesaj = null;
+  function mesajScurt(t) {
+    $('mesaj-scurt').textContent = t;
+    $('mesaj-scurt').classList.add('vizibil');
+    clearTimeout(cronMesaj);
+    cronMesaj = setTimeout(function () { $('mesaj-scurt').classList.remove('vizibil'); }, 2200);
+  }
+
+  // ==================================================================== navigare cu telecomanda
+  function focus(el) {
+    if (!el) return;
+    el.focus();
+    if (stare !== 'lista') return;
+    var r = el.getBoundingClientRect();
+    if (el.classList.contains('cat')) return window.scrollTo(0, 0);
+    var sus = document.querySelector('.sus').getBoundingClientRect().bottom + 12;
+    if (r.top < sus) window.scrollBy(0, r.top - sus);
+    else if (r.bottom > window.innerHeight - 20) window.scrollBy(0, r.bottom - window.innerHeight + 20);
+  }
+
+  function muta(dir) {
+    var radacina = stare === 'panou' ? $('panou') : document;
+    var lista = Array.prototype.slice.call(radacina.querySelectorAll('.focusabil')).filter(vizibil);
+    var act = document.activeElement;
+    if (lista.indexOf(act) < 0) return focus(document.querySelector('.post') || lista[0]);
+    var r = act.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var cel = null, scor = Infinity;
+    lista.forEach(function (el) {
+      if (el === act) return;
+      var q = el.getBoundingClientRect(), qx = q.left + q.width / 2, qy = q.top + q.height / 2, p, s;
+      if (dir === 'dreapta') { p = q.left - r.right; s = Math.abs(qy - cy); if (q.left < r.right - 2 || s > r.height / 2) return; }
+      if (dir === 'stanga') { p = r.left - q.right; s = Math.abs(qy - cy); if (q.right > r.left + 2 || s > r.height / 2) return; }
+      if (dir === 'jos') { p = q.top - r.bottom; s = Math.abs(qx - cx); if (q.top < r.bottom - 2) return; }
+      if (dir === 'sus') { p = r.top - q.bottom; s = Math.abs(qx - cx); if (q.bottom > r.top + 2) return; }
+      var v = p + s * 3;
+      if (v < scor) { scor = v; cel = el; }
+    });
+    if (!cel && (dir === 'dreapta' || dir === 'stanga')) cel = lista[lista.indexOf(act) + (dir === 'dreapta' ? 1 : -1)];
+    focus(cel);
+  }
+
+  // ==================================================================== player
+  function deschide(i) {
+    if (!vizibile[i].browser) {
+      if (stare === 'player') inchide();
+      return arataPanou(vizibile[i]);
+    }
+    curent = i; sursa = 0;
+    if (stare !== 'player') {
+      stare = 'player';
+      $('player').classList.add('deschis');
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      if (!history.state || !history.state.player) history.pushState({ player: true }, '');
+      var d = document.documentElement, fs = d.requestFullscreen || d.webkitRequestFullscreen;
+      if (fs) { try { var pr = fs.call(d); if (pr && pr.catch) pr.catch(function () {}); } catch (err) {} }
+    }
+    scrie(ULTIM_LS, vizibile[i].cheie);
+    porneste();
+  }
+
+  function inchide() {
+    opreste();
+    stare = 'lista';
+    $('player').classList.remove('deschis');
+    var iesi = document.exitFullscreen || document.webkitExitFullscreen;
+    if ((document.fullscreenElement || document.webkitFullscreenElement) && iesi) {
+      try { var pr = iesi.call(document); if (pr && pr.catch) pr.catch(function () {}); } catch (err) {}
+    }
+    var cheie = vizibile[curent] && vizibile[curent].cheie;
+    setTimeout(function () {
+      if (stare === 'lista') focus(document.querySelector('.post[data-cheie="' + cheie + '"]'));
+    }, 50);
+  }
+
+  function opreste() {
+    clearTimeout(cronometru);
+    if (hls) { hls.destroy(); hls = null; }
+    video.removeAttribute('src');
+    try { video.load(); } catch (err) {}
+  }
+
+  function porneste() {
+    opreste();
+    var s = vizibile[curent].surse[sursa];
+    $('eroare').classList.remove('activ');
+    $('incarcare').classList.add('activ');
+    arataBanner();
+    var nativ = !!video.canPlayType('application/vnd.apple.mpegurl');
+    if (window.Hls && Hls.isSupported() && (s.browser || !nativ)) {
+      hls = new Hls({ manifestLoadingMaxRetry: 1, levelLoadingMaxRetry: 2, fragLoadingMaxRetry: 3 });
+      hls.on(Hls.Events.ERROR, function (ev, d) { if (d.fatal) sursaUrmatoare(); });
+      hls.on(Hls.Events.MANIFEST_PARSED, reda);
+      hls.loadSource(s.url);
+      hls.attachMedia(video);
+    } else {
+      video.src = s.url;
+      reda();
+    }
+    cronometru = setTimeout(sursaUrmatoare, 20000);
+  }
+
+  function reda() {
+    video.muted = false;
+    var pr = video.play();
+    if (pr && pr.catch) pr.catch(function () { video.muted = true; video.play(); });
+  }
+
+  video.addEventListener('playing', function () {
+    clearTimeout(cronometru);
+    $('incarcare').classList.remove('activ');
+    arataBanner();
+  });
+  video.addEventListener('waiting', function () { $('incarcare').classList.add('activ'); });
+  video.addEventListener('error', function () { if (!hls && stare === 'player') sursaUrmatoare(); });
+
+  function sursaUrmatoare() {
+    var p = vizibile[curent];
+    if (sursa + 1 < p.surse.length) { sursa++; return porneste(); }   // sursele de rezervă, automat
+    opreste();
+    $('incarcare').classList.remove('activ');
+    $('eroare').innerHTML = '<b>' + escapa(p.nume) + ' nu pornește aici</b>' + (p.browser
+      ? 'Postul pare oprit acum sau nu emite în zona ta. Încearcă mai târziu sau alt post (▲ ▼).'
+      : 'Browserul nu poate reda acest post. Merge în aplicațiile IPTV, cu playlistul de jos de pe pagină. Alege alt post cu ▲ ▼.');
+    $('eroare').classList.add('activ');
+    arataBanner();
+  }
+
+  function schimbaPost(pas) {
+    var n = vizibile.length, i = curent;
+    for (var k = 0; k < n; k++) {               // sare peste posturile doar pentru aplicații (din Favorite)
+      i = (i + pas + n) % n;
+      if (vizibile[i].browser) return deschide(i);
+    }
+  }
+
+  function arataBanner() {
+    var p = vizibile[curent], s = p.surse[sursa];
+    $('b-nr').textContent = p.nr;
+    $('b-nume').textContent = (favorite[p.cheie] ? '★ ' : '') + p.nume;
+    var info = [p.cat];
+    if (s.calitate) info.push(s.calitate);
+    if (sursa > 0) info.push('sursa de rezervă ' + sursa);
+    if (video.muted && !video.paused) info.push('fără sunet: apasă OK');
+    $('b-info').textContent = info.join(' · ');
+    $('banner').classList.remove('stins');
+    clearTimeout(ascundeBanner);
+    ascundeBanner = setTimeout(function () {
+      if (!$('eroare').classList.contains('activ') && !$('incarcare').classList.contains('activ')) $('banner').classList.add('stins');
+    }, 4500);
+  }
+
+  // ==================================================================== numere de canal
+  function cifra(c) {
+    cifre = (cifre + c).slice(-3);
+    $('cifre').textContent = cifre;
+    $('cifre').classList.add('activ');
+    clearTimeout(cronCifre);
+    cronCifre = setTimeout(function () {
+      var nr = parseInt(cifre, 10);
+      cifre = '';
+      $('cifre').classList.remove('activ');
+      var tinta = toate.filter(function (p) { return p.nr === nr; })[0];
+      if (!tinta) return mesajScurt('Nu există postul ' + nr);
+      if (!tinta.browser) {
+        if (stare === 'player') inchide();
+        if (stare === 'panou') inchidePanou();
+        return arataPanou(tinta);
+      }
+      if (stare === 'panou') inchidePanou();
+      if (vizibile.indexOf(tinta) < 0) alegeCategoria('Toate');
+      deschide(vizibile.indexOf(tinta));
+    }, 1500);
+  }
+
+  // ==================================================================== taste
+  window.addEventListener('popstate', function () { if (stare === 'player') inchide(); });
+  $('inapoi').onclick = inchide;
+  video.onclick = arataBanner;
+
+  document.addEventListener('keydown', function (ev) {
+    var k = ev.keyCode;
+    var nrCifra = k >= 48 && k <= 57 ? k - 48 : k >= 96 && k <= 105 ? k - 96 : -1;
+
+    if (stare === 'blocat') return;
+    if (nrCifra >= 0) { ev.preventDefault(); return cifra(String(nrCifra)); }
+
+    if (stare === 'panou') {
+      var dir = e(k, 'sus') ? 'sus' : e(k, 'jos') ? 'jos' : e(k, 'stanga') ? 'stanga' : e(k, 'dreapta') ? 'dreapta' : '';
+      if (dir) { ev.preventDefault(); muta(dir); }
+      else if (e(k, 'inapoi')) { ev.preventDefault(); inchidePanou(); }
+      return;
+    }
+
+    if (stare === 'player') {
+      if (e(k, 'sus') || e(k, 'canalSus')) { ev.preventDefault(); schimbaPost(1); }
+      else if (e(k, 'jos') || e(k, 'canalJos')) { ev.preventDefault(); schimbaPost(-1); }
+      else if (e(k, 'favorit')) { ev.preventDefault(); comutaFavorit(vizibile[curent]); }
+      else if (e(k, 'ok') || e(k, 'stanga') || e(k, 'dreapta')) {
+        ev.preventDefault();
+        if (video.muted) video.muted = false;
+        if (video.paused && !$('eroare').classList.contains('activ')) reda();
+        arataBanner();
+      }
+      else if (e(k, 'inapoi')) { ev.preventDefault(); inchide(); }
+      return;
+    }
+
+    // lista
+    if (e(k, 'favorit')) {
+      var act = document.activeElement;
+      if (act && act.classList.contains('post')) {
+        ev.preventDefault();
+        comutaFavorit(toate.filter(function (p) { return p.cheie === act.getAttribute('data-cheie'); })[0]);
+      }
+      return;
+    }
+    if (e(k, 'sus')) { ev.preventDefault(); muta('sus'); }
+    else if (e(k, 'jos')) { ev.preventDefault(); muta('jos'); }
+    else if (e(k, 'stanga')) { ev.preventDefault(); muta('stanga'); }
+    else if (e(k, 'dreapta')) { ev.preventDefault(); muta('dreapta'); }
+    else if (e(k, 'canalSus') || e(k, 'canalJos')) { ev.preventDefault(); muta(e(k, 'canalSus') ? 'sus' : 'jos'); }
+  });
+
+  function ceas() {
+    var d = new Date();
+    $('ceas').textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  ceas();
+  setInterval(ceas, 15000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+﻿{
+  "_info": "Cum se grupează și se ordonează posturile. Cheia unui post = numele fără diacritice, spații, HD/SD și mențiuni între paranteze (ex. 'PRO TV HD' -> 'protv').",
+  "categorii": ["Generale", "Știri", "Sport", "Filme și seriale", "Copii", "Documentare", "Muzică", "Divertisment", "Religie", "Regionale", "Altele"],
+  "ordine": [
+    "tvr1", "protv", "antena1", "kanald", "primatv", "b1tv", "nationaltv", "tvr2", "tvr3",
+    "antenastars", "happychannel", "acasa", "acasagold", "procinema", "proarena", "national2",
+    "digi24", "antena3cnn", "romaniatv", "realitateaplus", "euronewsromania", "tvrinfo",
+    "observatornews", "primanews", "national24plus",
+    "digisport1", "digisport2", "digisport3", "digisport4", "primasport1", "primasport2",
+    "primasport3", "primasport4", "tvrsport", "antenasport"
+  ],
+  "aliasuri": {
+    "antena3": "antena3cnn",
+    "b1": "b1tv",
+    "prima": "primatv",
+    "kanald1": "kanald",
+    "national": "nationaltv",
+    "nationaltv2": "national2",
+    "national24": "national24plus",
+    "realitatea": "realitateaplus",
+    "realitateatv": "realitateaplus",
+    "euronews": "euronewsromania",
+    "natgeo": "nationalgeographic",
+    "natgeowild": "nationalgeographicwild",
+    "tvrinternational1": "tvrinternational",
+    "digisport1hd": "digisport1",
+    "protvhd": "protv",
+    "protvnews": "protvnews",
+    "tvrcultural1": "tvrcultural"
+  },
+  "exclus": ["misatvczech", "misatvenglish", "misatvhungarian", "bollywoodhdrussia"],
+  "nume": {
+    "tvr1": "TVR 1", "tvr2": "TVR 2", "tvr3": "TVR 3", "protv": "PRO TV", "antena1": "Antena 1",
+    "kanald": "Kanal D", "primatv": "Prima TV", "b1tv": "B1 TV", "nationaltv": "Național TV",
+    "digi24": "Digi 24", "antena3cnn": "Antena 3 CNN", "romaniatv": "România TV",
+    "realitateaplus": "Realitatea Plus", "tvrinfo": "TVR Info", "acasa": "Acasă", "acasagold": "Acasă Gold"
+  },
+  "reguli": {
+    "Regionale": ["arad", "bihor", "buzau", "suceava", "botosani", "iasi", "cluj", "craiova", "timisoara", "targu", "tg mures", "mures", "constanta", "brasov", "sibiu", "arges", "muscel", "gorj", "hunedoara", "banat", "bucovina", "ardeal", "columna", "sangeorz", "alba carolina", "salajeanul", "salaj", "telestar", "tv sud", "oltenia", "dobrogea", "galati", "braila", "bacau", "neamt", "vrancea", "prahova", "valcea", "maramures", "satu mare", "zalau", "deva", "vaslui", "dambovita", "giurgiu", "dolj", "resita", "tulcea", "bistrita", "eforie", "nova tv", "telem", "tv plus", "tvplus", "info hd", "m9tv", "tv1 romania", "tv 1 romania", "intermedia", "sens tv", "dotto", "zece tv", "qub", "republika", "metropola", "tele 7", "tele7abc"],
+    "Religie": ["trinitas", "credo", "speranta", "alfa omega", "alfaomega", "angelus", "light channel", "misa tv", "lumina", "maria tv", "eparhia", "ortodox", "christ", "biserica", "hope channel", "emi tv", "harvest"],
+    "Știri": ["stiri", "news", "digi 24", "digi24", "realitatea plus", "realitatea tv", "antena 3", "antena3", "b1 tv", "b1tv", "romania tv", "romaniatv", "euronews", "cnn", "aleph", "national 24", "nasul", "tvr info", "profi 24", "ro24", "smart tv", "kapital", "informatia", "info tv"],
+    "Sport": ["sport", "eurosport", "arena", "fightbox", "look plus", "look sport", "nba", "nhl", "antenaplay events"],
+    "Copii": ["kids", "junior", "cartoon", "nickelodeon", "nick jr", "nicktoons", "disney", "minimax", "boomerang", "jimjam", "jim jam", "duck tv", "tralala", "da vinci", "cartoonito", "atomic academy", "in puii mei", "deparinti"],
+    "Documentare": ["discovery", "nat geo", "geographic", "natgeo", "history", "animal", "travel", "docu", "digi world", "digi life", "bbc earth", "tlc", "food network", "hgtv", "paprika", "fishing", "hunting", "agro", "exploris", "medicool", "chefi", "beauty"],
+    "Muzică": ["music", "muzica", "hit music", "manele", "etno", "taraf", "kiss tv", "zu tv", "radio zu", "mtv", "party mix", "mooz", "magic tv", "rock tv", "atomic", "dance", "mezzo", "utv", "balkan", "hora tv", "rapsodia", "impact tv", "dibi", "noroc", "tezaur", "favorit", "tequila", "romantic fm", "smart radio", "radio", "tele7music", "fx net", "folclor", "nostalgia"],
+    "Filme și seriale": ["film", "cinema", "cinemax", "hbo", "axn", "amc", "movie", "warner", "bollywood", "diva", "epic drama", "comedy", "megamax", "happy channel", "acasa", "filmbox", "tv1000", "timeless", "dizi", "viasat kino", "cinemaraton", "cinewow", "pro cinema", "skyshowtime", "inedit", "iroast", "iumor", "insula", "mireasa"]
+  },
+  "grup_sursa": {
+    "General": "Generale", "Generale": "Generale",
+    "News": "Știri", "Stiri": "Știri",
+    "Sports": "Sport", "Sport": "Sport",
+    "Movies": "Filme și seriale", "Series": "Filme și seriale", "Filme": "Filme și seriale", "Comedy": "Filme și seriale",
+    "Kids": "Copii", "Animation": "Copii", "Family": "Copii",
+    "Documentary": "Documentare", "Documentare": "Documentare", "Outdoor": "Documentare", "Science": "Documentare", "Travel": "Documentare", "Cooking": "Documentare", "Lifestyle": "Divertisment",
+    "Music": "Muzică", "Muzica": "Muzică",
+    "Entertainment": "Divertisment", "Shop": "Altele", "Religious": "Religie",
+    "Culture": "Generale", "Education": "Documentare", "Business": "Știri", "Legislative": "Știri", "Weather": "Știri",
+    "Auto": "Altele", "Classic": "Filme și seriale", "Relax": "Altele"
+  },
+  "epg": [
+    "https://epgshare01.online/epgshare01/epg_ripper_RO1.xml.gz",
+    "https://epgshare01.online/epgshare01/epg_ripper_RO2.xml.gz"
+  ]
+}

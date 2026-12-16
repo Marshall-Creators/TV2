@@ -1,0 +1,71 @@
+name: Actualizare zilnică (auto-reparare)
+
+# În fiecare zi: descarcă sursele, retestează toate linkurile, înlocuiește linkurile căzute
+# cu unele care merg, salvează lista.json și romania.m3u în depozit și publică pagina.
+on:
+  schedule:
+    - cron: "23 3 * * *"        # zilnic la 03:23 UTC (05:23 ora României)
+  workflow_dispatch: {}          # buton „Run workflow” în fila Actions
+  push:
+    branches: [main]
+    paths-ignore: ["README.md"]
+
+permissions:
+  contents: write                # salvează lista actualizată
+  pages: write
+  id-token: write
+
+concurrency:
+  group: actualizare
+  cancel-in-progress: false
+
+jobs:
+  construieste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalează ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+
+      - name: Testează linkurile și reface lista
+        run: python scripts/construieste.py --ci --runde 1 --local _raport
+
+      - name: Salvează lista în depozit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lista.json romania.m3u
+          if git diff --cached --quiet; then
+            echo "Nicio schimbare."
+          else
+            git commit -q -m "Actualizare automată a listei [skip ci]"
+            git push -q
+          fi
+
+      - name: Pregătește pagina
+        run: |
+          mkdir _site
+          cp index.html lista.json romania.m3u _site/
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publica:
+    needs: construieste
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,35 @@
+{
+  "_info": "Sursele publice din care se construiește lista. prioritate mică = sursă mai de încredere (contează doar la egalitate de stabilitate).",
+  "surse": [
+    {
+      "id": "free-tv",
+      "nume": "Free-TV/IPTV, România (linkuri oficiale)",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_romania.m3u8",
+      "prioritate": 10,
+      "activ": true
+    },
+    {
+      "id": "romania-iptv-list",
+      "nume": "carloclim/romania-iptv-list (listă auto-reparată zilnic)",
+      "url": "https://raw.githubusercontent.com/carloclim/romania-iptv-list/main/romania_iptv_preferate.m3u",
+      "prioritate": 15,
+      "activ": true
+    },
+    {
+      "id": "iptv-org",
+      "nume": "iptv-org, doar posturile românești",
+      "url": "https://iptv-org.github.io/iptv/index.m3u",
+      "prioritate": 20,
+      "doar_ro": true,
+      "activ": true
+    },
+    {
+      "id": "popa-srl",
+      "nume": "gogoaia/popa-srl",
+      "url": "https://raw.githubusercontent.com/gogoaia/popa-srl/main/iptv",
+      "prioritate": 30,
+      "activ": false,
+      "nota": "Dezactivat pe 2026-12-16: serverul (streamhost.cc) trimite o pagină anti-robot în loc de video, iar linkurile nu au nume de post."
+    }
+  ]
+}
